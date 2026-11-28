@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>감자 (Gamza) - 상품 상세 모달 컴포넌트</title>
+  <link rel="stylesheet" href="part2_modal.css">
+</head>
+<body>
+
+  <!-- =====================================================================
+       데모 미리보기 & 테스트 쇼케이스 영역
+       ===================================================================== -->
+  <main class="demo-container">
+    <header class="demo-header">
+      <div class="demo-brand">
+        <span>🥔</span>
+        <span>감자 마켓 (Gamza)</span>
+      </div>
+      <p class="demo-subtitle">화면 2: 상품 상세 팝업(모달) 컴포넌트 쇼케이스</p>
+      <p style="font-size: 13px; color: var(--gamza-text-muted); margin-top: 6px;">
+        아래 카드를 클릭하거나 모달을 열어 레이아웃, 애니메이션, 상태 뱃지, 감자온도, 찜/채팅 토스트를 테스트해보세요.
+      </p>
+    </header>
+
+    <!-- 샘플 상품 카드 그리드 -->
+    <section class="demo-cards-grid" id="demoCardGrid">
+      <!-- 자바스크립트로 샘플 카드 렌더링 -->
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       감자 (Gamza) 상품 상세 모달 컴포넌트 (모달 마크업)
+       ===================================================================== -->
+  <div id="gamzaModalBackdrop" class="gamza-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+    <div id="gamzaModalContainer" class="gamza-modal-container">
+      
+      <!-- 상단 닫기 (X) 버튼 -->
+      <button id="gamzaModalCloseBtn" class="gamza-modal-close-btn" type="button" aria-label="팝업 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- 모달 본문 (좌측: 이미지, 우측: 상세 정보) -->
+      <div class="gamza-modal-content">
+        
+        <!-- 좌측: 상품 이미지 영역 -->
+        <div class="gamza-modal-media">
+          <img id="gamzaModalImg" class="gamza-modal-img" src="" alt="상품 대표 이미지">
+        </div>
+
+        <!-- 우측: 정보 및 액션 영역 -->
+        <div class="gamza-modal-info-pane">
+          
+          <!-- 스크롤 가능한 상세 내용 -->
+          <div class="gamza-modal-scrollable">
+            
+            <!-- 1. 판매 상태 뱃지 & 카테고리 -->
+            <div class="gamza-meta-header">
+              <span id="gamzaModalStatusBadge" class="gamza-status-badge selling">판매 중</span>
+              <span id="gamzaModalCategory" class="gamza-category-tag">디지털</span>
+            </div>
+
+            <!-- 2. 상품명 -->
+            <h2 id="gamzaModalTitle" class="gamza-product-title">상품 제목이 표시됩니다.</h2>
+
+            <!-- 3. 판매 위치 & 업로드 시간 -->
+            <div class="gamza-product-submeta">
+              <span class="gamza-submeta-item">
+                <!-- 위치 핀 아이콘 -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span id="gamzaModalLocation">강남구 역삼동</span>
+              </span>
+              <span class="gamza-submeta-dot"></span>
+              <span class="gamza-submeta-item">
+                <!-- 시계 아이콘 -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span id="gamzaModalTimeAgo">15분 전</span>
+              </span>
+            </div>
+
+            <!-- 4. 가격 -->
+            <div class="gamza-price-wrap">
+              <span id="gamzaModalPrice" class="gamza-product-price">540,000</span>
+              <span class="gamza-price-unit">원</span>
+            </div>
+
+            <!-- 5. 구분선 -->
+            <hr class="gamza-divider">
+
+            <!-- 6. 상품 설명 -->
+            <div class="gamza-product-desc-box">
+              <div class="gamza-section-title">상품 상세 설명</div>
+              <p id="gamzaModalDesc" class="gamza-product-desc"></p>
+            </div>
+
+            <!-- 7. 판매자 정보 박스 -->
+            <div class="gamza-seller-card">
+              <div class="gamza-seller-top">
+                <div class="gamza-seller-avatar-wrap">
+                  <img id="gamzaModalSellerAvatar" class="gamza-seller-avatar" src="" alt="판매자 프로필">
+                </div>
+                <div class="gamza-seller-details">
+                  <div class="gamza-seller-name">
+                    <span id="gamzaModalSellerName">감자도리</span>
+                    <span title="인증된 감자 이웃" style="font-size: 13px;">🥔</span>
+                  </div>
+                  <div id="gamzaModalSellerLocation" class="gamza-seller-location">강남구 역삼동 인증</div>
+                </div>
+              </div>
+
+              <!-- 매너 감자온도 게이지 -->
+              <div class="gamza-temp-container">
+                <div class="gamza-temp-header">
+                  <span class="gamza-temp-label">
+                    <span>매너 감자온도</span>
+                    <span style="font-size: 13px;">🌱</span>
+                  </span>
+                  <span id="gamzaModalTempValue" class="gamza-temp-value">37.8℃</span>
+                </div>
+                <div class="gamza-temp-bar-bg">
+                  <div id="gamzaModalTempFill" class="gamza-temp-bar-fill" style="width: 63%;"></div>
+                </div>
+                <div class="gamza-temp-tip">첫 온도 36.5℃ • 온도가 높을수록 신뢰가 싹터요!</div>
+              </div>
+            </div>
+
+          </div><!-- /.gamza-modal-scrollable -->
+
+          <!-- 8. 하단 액션 버튼 바 -->
+          <div class="gamza-modal-action-bar">
+            <!-- 관심 추가 버튼 -->
+            <button id="gamzaModalWishBtn" class="gamza-btn-wish" type="button" aria-label="관심 상품 추가">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+              <span id="gamzaModalWishText">관심 추가</span>
+            </button>
+
+            <!-- 채팅 시작하기 버튼 -->
+            <button id="gamzaModalChatBtn" class="gamza-btn-chat" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>채팅 시작하기</span>
+            </button>
+          </div>
+
+        </div><!-- /.gamza-modal-info-pane -->
+      </div><!-- /.gamza-modal-content -->
+    </div><!-- /.gamza-modal-container -->
+  </div><!-- /.gamza-modal-backdrop -->
+
+  <!-- 토스트 컨테이너 -->
+  <div id="gamzaToastContainer" class="gamza-toast-container"></div>
+
+  <!-- 모달 핵심 스크립트 연결 -->
+  <script src="part2_modal.js"></script>
+
+  <!-- 데모 페이지 테스트 데이터 및 초기화 스크립트 -->
+  <script>
+    // 명세서 기반 3가지 샘플 데이터 (판매 중, 예약 중, 거래 완료)
+    const SAMPLE_PRODUCTS = [
+      {
+        id: 1,
+        title: "아이패드 에어 5세대 64GB 스타라이트 풀박스",
+        category: "디지털",
+        price: 540000,
+        location: "강남구 역삼동",
+        timeAgo: "15분 전",
+        status: "판매 중",
+        imageUrl: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800&auto=format&fit=crop&q=80",
+        description: "실사용 6개월 정도 된 아이패드 에어 5세대입니다.\n\n액정 강화유리 필름 붙어있고 케이스 끼워서 사용하여 찍힘이나 기스 전혀 없습니다. 배터리 효율 98%이며 박스 및 정품 충전기 풀박스 구성입니다.\n\n직거래는 역삼역 3번 출구 선호하며 네고 문의는 정중히 사양합니다. 감자페이 및 계좌이체 환영합니다!",
+        seller: {
+          nickname: "감자도리",
+          profileImage: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+          location: "강남구 역삼동",
+          temperature: 38.6
+        }
+      },
+      {
+        id: 2,
+        title: "원목 감성 4인용 식탁 세트 (의자 2개+벤치 포함)",
+        category: "가구/인테리어",
+        price: 180000,
+        location: "서초구 서초동",
+        timeAgo: "1시간 전",
+        status: "예약 중",
+        imageUrl: "https://images.unsplash.com/photo-1530018607912-eff2daa1bac4?w=800&auto=format&fit=crop&q=80",
+        description: "신혼집 인테리어 변경으로 내놓습니다.\n\n오크 원목 소재라 단단하고 튼튼합니다. 실사용 1년 미만으로 생활 기스 미세하게 있으나 전반적으로 아주 깨끗합니다.\n\n부피가 있어 직접 용달 부르시거나 SUV 차량으로 가져가셔야 합니다. 엘리베이터 있는 아파트입니다.",
+        seller: {
+          nickname: "포테이토마스터",
+          profileImage: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+          location: "서초구 서초동",
+          temperature: 41.2
+        }
+      },
+      {
+        id: 3,
+        title: "소니 블루투스 노이즈캔슬링 헤드폰 WH-1000XM4",
+        category: "디지털",
+        price: 195000,
+        location: "송파구 잠실동",
+        timeAgo: "3시간 전",
+        status: "거래 완료",
+        imageUrl: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80",
+        description: "비행기 탈 때 몇 번 쓰고 보관만 하던 헤드폰입니다.\n\n노이즈캔슬링 작동 잘 되고 음질 아주 좋습니다. 파우치, 충전 케이블, 항공기 어댑터 모두 있습니다.\n\n좋은 분께 거래 완료되었습니다. 감사합니다!",
+        seller: {
+          nickname: "햇감자사랑",
+          profileImage: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
+          location: "송파구 잠실동",
+          temperature: 36.5
+        }
+      }
+    ];
+
+    // 데모 카드 동적 생성
+    function renderDemoCards() {
+      const grid = document.getElementById('demoCardGrid');
+      if (!grid) return;
+
+      grid.innerHTML = SAMPLE_PRODUCTS.map(product => {
+        let statusBadgeClass = 'selling';
+        if (product.status === '예약 중') statusBadgeClass = 'reserved';
+        if (product.status === '거래 완료') statusBadgeClass = 'completed';
+
+        return `
+          <article class="demo-card" onclick="openProductModal(SAMPLE_PRODUCTS.find(p => p.id === ${product.id}))">
+            <div class="demo-card-img-wrap">
+              <img class="demo-card-img" src="${product.imageUrl}" alt="${product.title}">
+              <span class="gamza-status-badge ${statusBadgeClass}" style="position: absolute; top: 12px; left: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                ${product.status}
+              </span>
+            </div>
+            <div class="demo-card-body">
+              <div style="font-size: 12px; color: var(--gamza-accent-dark); font-weight: 700;">${product.category}</div>
+              <h3 class="demo-card-title">${product.title}</h3>
+              <div class="demo-card-price">${product.price.toLocaleString('ko-KR')}원</div>
+              <div class="demo-card-meta">
+                <span>📍 ${product.location}</span>
+                <span>⏱ ${product.timeAgo}</span>
+              </div>
+              <button class="demo-btn-open" type="button">상세 팝업 보기</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDemoCards();
+    });
+  </script>
+</body>
+</html>

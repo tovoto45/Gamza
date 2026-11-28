@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>감자 (Gamza) 🥔 - 따뜻한 이웃 간 중고거래</title>
+  <link rel="stylesheet" href="part1_list.css" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+</head>
+<body>
+
+  <!-- ==========================================
+       헤더 영역 (Header)
+       ========================================== -->
+  <header class="gamza-header">
+    <div class="header-inner">
+      <!-- 로고 -->
+      <a href="#" class="logo-area" id="logo-home" title="감자 홈으로 이동">
+        <span class="logo-title">
+          감자 <span class="logo-potato">🥔</span>
+        </span>
+      </a>
+
+      <!-- 실시간 검색창 -->
+      <div class="search-form" role="search">
+        <div class="search-input-wrapper">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input 
+            type="text" 
+            id="search-input" 
+            class="search-input" 
+            placeholder="포근한 이웃의 중고 물품을 검색해보세요" 
+            autocomplete="off"
+            aria-label="상품 검색"
+          />
+          <button type="button" id="search-clear-btn" class="search-clear-btn" aria-label="검색어 지우기">&times;</button>
+        </div>
+      </div>
+
+      <!-- 액션 버튼 -->
+      <div class="header-actions">
+        <button type="button" class="btn-primary" id="btn-write">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>글쓰기</span>
+        </button>
+        <button type="button" class="btn-outline" id="btn-login">로그인</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       메인 컨텐츠 영역
+       ========================================== -->
+  <main class="main-container">
+    <!-- 카테고리 필터 버튼 목록 -->
+    <section class="category-filter-section" aria-label="카테고리 필터">
+      <div class="category-scroll-container" id="category-scroll-container">
+        <button type="button" class="category-btn active" data-category="전체">전체</button>
+        <button type="button" class="category-btn" data-category="디지털">디지털</button>
+        <button type="button" class="category-btn" data-category="가구/인테리어">가구/인테리어</button>
+        <button type="button" class="category-btn" data-category="의류">의류</button>
+        <button type="button" class="category-btn" data-category="생활가전">생활가전</button>
+        <button type="button" class="category-btn" data-category="도서">도서</button>
+        <button type="button" class="category-btn" data-category="티켓">티켓</button>
+        <button type="button" class="category-btn" data-category="기타">기타</button>
+      </div>
+    </section>
+
+    <!-- 툴바 영역 (상품 수 & '거래 가능만 보기' 토글) -->
+    <div class="list-toolbar">
+      <div class="total-count-text">
+        전체 <span class="total-count-num" id="total-count-num">0</span>개 상품
+      </div>
+
+      <!-- '거래 가능만 보기' 스위치 토글 -->
+      <label class="toggle-filter-wrapper" for="toggle-available">
+        <span class="toggle-filter-label">거래 가능만 보기</span>
+        <span class="toggle-switch">
+          <input type="checkbox" id="toggle-available" />
+          <span class="toggle-slider"></span>
+        </span>
+      </label>
+    </div>
+
+    <!-- 상품 카드 그리드 영역 (JS 동적 렌더링) -->
+    <section class="product-grid" id="product-grid" aria-label="상품 목록 그리드">
+      <!-- JavaScript로 상품 카드가 렌더링됩니다 -->
+    </section>
+  </main>
+
+  <!-- 파트 1 스크립트 연결 -->
+  <script src="part1_list.js"></script>
+
+  <!-- 독립 실행 시 테스트용 모달/이벤트 확인 리스너 -->
+  <script>
+    // 독립 실행 시 카드 클릭 시 콘솔 및 확인용 안내 알림
+    window.addEventListener('open-detail', (e) => {
+      console.log('🎉 [open-detail 이벤트 수신]', e.detail);
+    });
+
+    window.addEventListener('open-write', () => {
+      console.log('✍️ [open-write 이벤트 수신]');
+    });
+  </script>
+</body>
+</html>

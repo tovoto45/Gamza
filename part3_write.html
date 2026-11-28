@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>감자 (Gamza) - 상품 등록 [화면 3]</title>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="part3_write.css">
+</head>
+<body>
+
+  <!-- ============================================== -->
+  <!-- 단독 테스트 및 통합 데모용 페이지 컨테이너 -->
+  <!-- ============================================== -->
+  <main class="demo-container">
+    <header class="demo-header">
+      <h1><span>🥔</span> 감자 마켓 - 상품 등록 파트 (화면 3)</h1>
+      <p>이웃과 함께하는 따뜻한 중고거래 감자 마켓의 글쓰기 모달 컴포넌트입니다.</p>
+    </header>
+
+    <div class="demo-actions">
+      <button type="button" class="btn-open-modal" id="btnTestOpenModal" onclick="openWriteModal()">
+        <span>✏️</span> 새 상품 등록하기 (글쓰기 모달 열기)
+      </button>
+    </div>
+
+    <!-- 등록 결과 미리보기 영역 -->
+    <section class="submitted-preview-section" id="submittedResultSection">
+      <h2>📋 방금 등록된 상품 미리보기</h2>
+      <div id="submittedCardPlaceholder">
+        <p style="color: var(--text-muted); font-size: 14px; text-align: center; margin: 24px 0;">
+          아직 등록된 상품이 없습니다. 상단의 <b>[새 상품 등록하기]</b> 버튼을 눌러 상품을 등록해보세요!
+        </p>
+      </div>
+
+      <div id="submittedCardWrapper" style="display: none;">
+        <div class="submitted-product-card" id="submittedCard">
+          <img id="cardImg" src="" alt="상품 이미지">
+          <div class="submitted-info">
+            <div class="card-top-row">
+              <span class="category-tag" id="cardCategory"></span>
+              <span class="badge-status" id="cardStatusBadge"></span>
+            </div>
+            <h3 id="cardTitle"></h3>
+            <div class="price" id="cardPrice"></div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+              <span id="cardLocation"></span> · <span id="cardTimeAgo">방금 전</span>
+            </div>
+            <div class="desc" id="cardDesc"></div>
+          </div>
+        </div>
+
+        <h4 style="margin: 16px 0 8px 0; font-size: 14px; color: var(--text-secondary);">반환된 Product 데이터 객체 (JSON):</h4>
+        <pre class="json-output-viewer" id="jsonViewer"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================== -->
+  <!-- [화면 3] 글쓰기 / 상품 등록 모달 오버레이 -->
+  <!-- ============================================== -->
+  <div class="gamza-modal-backdrop" id="gamzaWriteModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="writeModalTitle">
+    <div class="gamza-write-modal" id="gamzaWriteModal">
+      
+      <!-- 모달 헤더 -->
+      <header class="gamza-modal-header">
+        <h2 id="writeModalTitle">
+          <span>🥔</span> 내 물건 판매하기
+        </h2>
+        <button type="button" class="modal-close-btn" id="btnWriteClose" aria-label="닫기">✕</button>
+      </header>
+
+      <!-- 모달 본문 (폼) -->
+      <div class="gamza-modal-body">
+        <form id="gamzaWriteForm" class="gamza-form" novalidate>
+          
+          <!-- 1. 상품 이미지 등록 -->
+          <div class="form-group">
+            <label class="form-label">
+              <span>상품 이미지</span>
+              <span class="form-hint">최대 10MB</span>
+            </label>
+
+            <div class="image-upload-wrapper">
+              <!-- 모드 전환 탭 -->
+              <div class="image-input-modes">
+                <button type="button" class="mode-tab-btn active" id="tabModeFile">📁 파일 업로드</button>
+                <button type="button" class="mode-tab-btn" id="tabModeUrl">🔗 이미지 URL 직접 입력</button>
+              </div>
+
+              <!-- A. 파일 업로드 섹션 -->
+              <div id="fileInputSection">
+                <input type="file" id="productImageFile" accept="image/*" style="display: none;">
+                <div class="file-upload-box" id="fileDropArea">
+                  <div class="upload-icon">📷</div>
+                  <div class="upload-guide-text">클릭하여 사진 추가 또는 여기로 드래그</div>
+                  <div class="upload-sub-text">PNG, JPG, JPEG, WEBP 지원</div>
+                </div>
+              </div>
+
+              <!-- B. URL 직접 입력 섹션 -->
+              <div id="urlInputSection" class="url-input-box" style="display: none;">
+                <input type="url" id="productImageUrl" class="form-input" placeholder="https://example.com/image.jpg">
+                <button type="button" class="btn-url-preview" id="btnApplyUrl">적용</button>
+              </div>
+
+              <!-- 미리보기 썸네일 박스 -->
+              <div class="image-preview-container" id="imagePreviewContainer">
+                <img id="previewImg" src="" alt="상품 썸네일 미리보기">
+                <button type="button" class="btn-remove-image" id="btnRemoveImage" title="이미지 삭제">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. 상품명 -->
+          <div class="form-group">
+            <label for="productTitle" class="form-label">
+              <span>상품명<span class="required-star">*</span></span>
+              <span class="form-hint">필수 항목</span>
+            </label>
+            <input type="text" id="productTitle" class="form-input" placeholder="상품명을 입력해주세요 (예: 아이패드 에어 5세대)" maxlength="80" required>
+            <div class="field-error-msg">상품명을 입력해주세요.</div>
+          </div>
+
+          <!-- 3. 카테고리 & 가격 (2열 배치) -->
+          <div class="form-row-2col">
+            <!-- 카테고리 -->
+            <div class="form-group">
+              <label for="productCategory" class="form-label">
+                <span>카테고리<span class="required-star">*</span></span>
+              </label>
+              <select id="productCategory" class="form-select" required>
+                <option value="" disabled selected>선택해주세요</option>
+                <option value="디지털">디지털</option>
+                <option value="가구/인테리어">가구/인테리어</option>
+                <option value="의류">의류</option>
+                <option value="생활가전">생활가전</option>
+                <option value="도서">도서</option>
+                <option value="티켓">티켓</option>
+                <option value="기타">기타</option>
+              </select>
+              <div class="field-error-msg">카테고리를 선택해주세요.</div>
+            </div>
+
+            <!-- 가격 -->
+            <div class="form-group">
+              <label for="productPrice" class="form-label">
+                <span>판매 가격<span class="required-star">*</span></span>
+                <span class="form-hint">0원은 나눔</span>
+              </label>
+              <div class="price-input-group">
+                <input type="number" id="productPrice" class="form-input" placeholder="0" min="0" step="100" required>
+                <span class="price-unit-label">원</span>
+              </div>
+              <div class="field-error-msg">가격을 올바르게 입력해주세요.</div>
+            </div>
+          </div>
+
+          <!-- 4. 거래 희망 동네 -->
+          <div class="form-group">
+            <label for="productLocation" class="form-label">
+              <span>거래 희망 동네<span class="required-star">*</span></span>
+            </label>
+            <input type="text" id="productLocation" class="form-input" value="강남구 역삼동" placeholder="예: 역삼동, 서초동, 판교동" required>
+            <div class="field-error-msg">거래 희망 동네를 입력해주세요.</div>
+          </div>
+
+          <!-- 5. 판매 상태 (라디오 버튼 3종) -->
+          <div class="form-group">
+            <label class="form-label">
+              <span>판매 상태<span class="required-star">*</span></span>
+            </label>
+            <div class="status-radio-group">
+              <label class="status-radio-label">
+                <input type="radio" name="productStatus" value="판매 중" checked>
+                <span class="status-badge-pill">판매 중</span>
+              </label>
+              <label class="status-radio-label">
+                <input type="radio" name="productStatus" value="예약 중">
+                <span class="status-badge-pill">예약 중</span>
+              </label>
+              <label class="status-radio-label">
+                <input type="radio" name="productStatus" value="거래 완료">
+                <span class="status-badge-pill">거래 완료</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 6. 자세한 설명 -->
+          <div class="form-group">
+            <label for="productDesc" class="form-label">
+              <span>자세한 설명<span class="required-star">*</span></span>
+              <span class="form-hint">구매 시기, 사용감, 하자 여부 등</span>
+            </label>
+            <div class="textarea-wrapper">
+              <textarea id="productDesc" class="form-textarea" placeholder="상품에 대해 자세히 작성해주세요. 허위 사실 기재 시 제재를 받을 수 있습니다." maxlength="1000" rows="5" required></textarea>
+              <div class="char-counter" id="descCharCount">0 / 1000</div>
+            </div>
+            <div class="field-error-msg">설명을 5자 이상 입력해주세요.</div>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- 모달 푸터 (액션 버튼) -->
+      <footer class="gamza-modal-footer">
+        <button type="button" class="btn-secondary" id="btnWriteCancel">취소</button>
+        <button type="submit" form="gamzaWriteForm" class="btn-primary" id="btnWriteSubmit">
+          <span>🥔</span> 작성 완료
+        </button>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- 토스트 알림 컴포넌트 -->
+  <div class="gamza-toast" id="gamzaToast" role="status" aria-live="polite"></div>
+
+  <!-- JS 로드 -->
+  <script src="part3_write.js"></script>
+
+  <!-- 데모 연동 스크립트 (onProductSubmit 콜백 처리) -->
+  <script>
+    // 상품 등록 시 데모 미리보기 영역에 렌더링
+    window.onProductSubmit = function(newProduct) {
+      console.log('✅ [onProductSubmit 호출됨] 새 상품:', newProduct);
+
+      const placeholder = document.getElementById('submittedCardPlaceholder');
+      const wrapper = document.getElementById('submittedCardWrapper');
+      const img = document.getElementById('cardImg');
+      const category = document.getElementById('cardCategory');
+      const statusBadge = document.getElementById('cardStatusBadge');
+      const title = document.getElementById('cardTitle');
+      const price = document.getElementById('cardPrice');
+      const location = document.getElementById('cardLocation');
+      const timeAgo = document.getElementById('cardTimeAgo');
+      const desc = document.getElementById('cardDesc');
+      const jsonViewer = document.getElementById('jsonViewer');
+
+      if (placeholder) placeholder.style.display = 'none';
+      if (wrapper) wrapper.style.display = 'block';
+
+      if (img) img.src = newProduct.imageUrl;
+      if (category) category.textContent = newProduct.category;
+      
+      if (statusBadge) {
+        statusBadge.textContent = newProduct.status;
+        statusBadge.className = 'badge-status';
+        if (newProduct.status === '판매 중') statusBadge.classList.add('status-selling');
+        else if (newProduct.status === '예약 중') statusBadge.classList.add('status-reserved');
+        else if (newProduct.status === '거래 완료') statusBadge.classList.add('status-completed');
+      }
+
+      if (title) title.textContent = newProduct.title;
+      if (price) {
+        price.textContent = newProduct.price === 0 ? '나눔 🥔' : newProduct.price.toLocaleString('ko-KR') + '원';
+      }
+      if (location) location.textContent = newProduct.location;
+      if (timeAgo) timeAgo.textContent = newProduct.timeAgo;
+      if (desc) desc.textContent = newProduct.description;
+
+      if (jsonViewer) {
+        jsonViewer.textContent = JSON.stringify(newProduct, null, 2);
+      }
+    };
+  </script>
+</body>
+</html>
